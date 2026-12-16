@@ -1,0 +1,37 @@
+# docker compose up --build  ->  API docs at http://localhost:8000/docs
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: threadline
+      POSTGRES_PASSWORD: threadline
+      POSTGRES_DB: threadline
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U threadline"]
+      interval: 3s
+      retries: 20
+
+  seed:            # one-shot: generates fake data and loads it into Postgres
+    build:
+      context: .
+      dockerfile: packages/data-seed/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://threadline:threadline@db:5432/threadline
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://threadline:threadline@db:5432/threadline
+    ports: ["8000:8000"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
