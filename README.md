@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Threadline
 
-## Getting Started
+See where your clothing materials come from and where their estimated impact is highest.
 
-First, run the development server:
+> **Status:** planning. Nothing below is built yet. All data and impact factors will be **demo data** until replaced with sourced, licensed datasets.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Problem
+
+Clothing brands can't easily see where their materials come from or which places carry the most environmental risk.
+
+## User
+
+A sustainability manager who needs to find the biggest hotspots in the company's sourcing.
+
+## Version 1
+
+- Upload a CSV of purchases and see clear errors for invalid rows.
+- See totals by material and country on an overview page.
+- See hotspots on a hexagon map.
+- Browse suppliers.
+- Read how the estimates are calculated.
+
+**Not in version 1:** scenarios, supply chain diagram, products and bill of materials, reports, roles, year trends.
+
+## CSV format
+
+```csv
+supplier,material,sourcing_country,sourcing_region,tonnes,year
+Supplier A,cotton,India,Gujarat,12.5,2025
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`sourcing_region` is where the material is produced, which may differ from the supplier's address.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Calculation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`estimated impact = tonnes × impact factor (per tonne, for that material and place)`
 
-## Learn More
+Risk scores are shown separately and are not added to or multiplied into impact totals.
 
-To learn more about Next.js, take a look at the following resources:
+## Planned stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Web:** Next.js, TypeScript, Tailwind CSS
+- **API:** NestJS
+- **Database:** PostgreSQL
+- **Map:** deck.gl, MapLibre, H3
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+```mermaid
+flowchart LR
+  User --> Web[Next.js web app] --> API[NestJS API] --> DB[(PostgreSQL)]
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Database (first draft)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```mermaid
+erDiagram
+  SUPPLIER ||--o{ PURCHASE : has
+  SUPPLIER {
+    int id PK
+    string name
+  }
+  PURCHASE {
+    int id PK
+    int supplier_id FK
+    string material
+    string sourcing_country
+    string sourcing_region
+    decimal tonnes
+    int year
+  }
+```
+
+## Milestones
+
+1. Next.js app runs.
+2. CSV is read and shown as a table.
+3. API validates and saves it to PostgreSQL.
+4. Overview totals.
+5. Hexagon map.
+6. Tests, automatic checks and deployment.
+
+## Run locally
+
+The app lives in `web/`.
+
+```bash
+cd web
+npm install
+npm run dev
+```
