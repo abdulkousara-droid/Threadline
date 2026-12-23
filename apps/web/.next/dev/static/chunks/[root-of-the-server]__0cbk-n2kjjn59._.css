@@ -139,6 +139,7 @@
 @layer properties {
   @supports (((-webkit-hyphens: none)) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
     *, :before, :after, ::backdrop {
+      --tw-space-y-reverse: 0;
       --tw-border-style: solid;
       --tw-font-weight: initial;
     }
@@ -148,6 +149,8 @@
 @layer theme {
   :root, :host {
     --color-red-600: #e40014;
+    --color-emerald-700: #007956;
+    --color-gray-200: #e5e7eb;
     --spacing: .25rem;
     --container-2xl: 42rem;
     --text-sm: .875rem;
@@ -167,6 +170,8 @@
   @supports (color: lab(0% 0 0)) {
     :root, :host {
       --color-red-600: lab(48.4493% 77.4328 61.5452);
+      --color-emerald-700: lab(44.4871% -41.0396 11.0361);
+      --color-gray-200: lab(91.6229% -.159115 -2.26791);
     }
   }
 }
@@ -436,12 +441,20 @@
     margin-block: calc(var(--spacing) * 4);
   }
 
+  .mt-1 {
+    margin-top: var(--spacing);
+  }
+
   .mt-2 {
     margin-top: calc(var(--spacing) * 2);
   }
 
   .mt-3 {
     margin-top: calc(var(--spacing) * 3);
+  }
+
+  .mt-4 {
+    margin-top: calc(var(--spacing) * 4);
   }
 
   .mt-6 {
@@ -462,6 +475,10 @@
 
   .inline-block {
     display: inline-block;
+  }
+
+  .h-2 {
+    height: calc(var(--spacing) * 2);
   }
 
   .h-full {
@@ -488,6 +505,16 @@
     flex-direction: column;
   }
 
+  .justify-between {
+    justify-content: space-between;
+  }
+
+  :where(.space-y-4 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
   .rounded {
     border-radius: .25rem;
   }
@@ -500,6 +527,14 @@
   .border-b {
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
+  }
+
+  .bg-emerald-700 {
+    background-color: var(--color-emerald-700);
+  }
+
+  .bg-gray-200 {
+    background-color: var(--color-gray-200);
   }
 
   .p-2 {
@@ -554,6 +589,10 @@
 
   .text-red-600 {
     color: var(--color-red-600);
+  }
+
+  .capitalize {
+    text-transform: capitalize;
   }
 
   .antialiased {
@@ -615,6 +654,12 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
 }
 
 @property --tw-border-style {

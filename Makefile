@@ -4,7 +4,7 @@ db:
 	docker compose up -d db
 
 api:
-	docker compose up -d --build api
+	docker compose up --build api
 
 web:
 	cd apps/web && npm run dev
