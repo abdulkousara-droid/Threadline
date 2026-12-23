@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
+import { validateRows } from "@/lib/validate";
 
 type Row = Record<string, string>;
 
@@ -41,6 +42,8 @@ export default function ImportPage() {
     });
   }
 
+  const rowErrors = validateRows(rows);
+
   return (
     <main className="p-8">
       <h1 className="mb-4 text-2xl font-bold">Import purchases (demo)</h1>
@@ -57,6 +60,17 @@ export default function ImportPage() {
         </p>
       )}
       <p className="my-4">{rows.length} rows</p>
+
+      {rowErrors.length > 0 && (
+        <div className="mb-4 text-red-600">
+          <p className="font-medium">{rowErrors.length} problems found</p>
+          <ul>
+            {rowErrors.slice(0, 20).map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <table className="w-full text-left text-sm">
         <thead>
