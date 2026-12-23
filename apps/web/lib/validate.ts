@@ -11,7 +11,6 @@ const TEXT_COLUMNS = ["supplier", "sourcing_country", "sourcing_region"];
 
 export function validateRows(rows: Record<string, string>[]) {
   const errors: string[] = [];
-  const seen = new Set<string>();
 
   rows.forEach((row, i) => {
     const line = i + 2; // line 1 is the header
@@ -29,10 +28,6 @@ export function validateRows(rows: Record<string, string>[]) {
     if (!/^\d{4}$/.test(value("year"))) {
       errors.push(`Line ${line}: year must have 4 digits`);
     }
-
-    const key = JSON.stringify(row);
-    if (seen.has(key)) errors.push(`Line ${line}: identical to an earlier row`);
-    seen.add(key);
   });
 
   return errors;

@@ -23,28 +23,48 @@ const REQUIRED = [
     "tonnes",
     "year"
 ];
+const API = "http://localhost:4000";
 function ImportPage() {
     _s();
     const [rows, setRows] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])([]);
     const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
+    const [status, setStatus] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
+    const [saving, setSaving] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     function handleFile(event) {
         const file = event.target.files?.[0];
         if (!file) return;
+        setStatus("");
         __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$papaparse$2f$papaparse$2e$min$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].parse(file, {
             header: true,
             skipEmptyLines: true,
             complete: (result)=>{
                 const fields = result.meta.fields ?? [];
                 const missing = REQUIRED.filter((column)=>!fields.includes(column));
-                if (missing.length > 0) {
-                    setError(`Missing columns: ${missing.join(", ")}`);
-                    setRows([]);
-                    return;
-                }
-                setError("");
-                setRows(result.data);
+                setError(missing.length ? `Missing columns: ${missing.join(", ")}` : "");
+                setRows(missing.length ? [] : result.data);
             }
         });
+    }
+    async function save() {
+        setSaving(true);
+        setStatus("Saving...");
+        try {
+            const res = await fetch(`${API}/purchases`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    rows
+                })
+            });
+            const data = await res.json();
+            setStatus(res.ok ? `Saved ${data.saved} rows` : data.message);
+        } catch  {
+            setStatus("Could not reach the API");
+        } finally{
+            setSaving(false);
+        }
     }
     const rowErrors = (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$validate$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["validateRows"])(rows);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -55,7 +75,7 @@ function ImportPage() {
                 children: "Import purchases (demo)"
             }, void 0, false, {
                 fileName: "[project]/app/import/page.tsx",
-                lineNumber: 49,
+                lineNumber: 66,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -65,7 +85,7 @@ function ImportPage() {
                 className: "file:mr-3 file:cursor-pointer file:rounded file:border file:px-3 file:py-1"
             }, void 0, false, {
                 fileName: "[project]/app/import/page.tsx",
-                lineNumber: 50,
+                lineNumber: 67,
                 columnNumber: 7
             }, this),
             error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -74,7 +94,7 @@ function ImportPage() {
                 children: error
             }, void 0, false, {
                 fileName: "[project]/app/import/page.tsx",
-                lineNumber: 58,
+                lineNumber: 75,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -85,7 +105,7 @@ function ImportPage() {
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/import/page.tsx",
-                lineNumber: 62,
+                lineNumber: 79,
                 columnNumber: 7
             }, this),
             rowErrors.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -99,7 +119,7 @@ function ImportPage() {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/import/page.tsx",
-                        lineNumber: 66,
+                        lineNumber: 83,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("ul", {
@@ -107,19 +127,37 @@ function ImportPage() {
                                 children: message
                             }, message, false, {
                                 fileName: "[project]/app/import/page.tsx",
-                                lineNumber: 69,
+                                lineNumber: 86,
                                 columnNumber: 15
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/import/page.tsx",
-                        lineNumber: 67,
+                        lineNumber: 84,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/import/page.tsx",
-                lineNumber: 65,
+                lineNumber: 82,
                 columnNumber: 9
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                onClick: save,
+                disabled: saving || rows.length === 0 || rowErrors.length > 0,
+                className: "mb-4 cursor-pointer rounded border px-4 py-2 disabled:cursor-default disabled:opacity-40",
+                children: "Save to database"
+            }, void 0, false, {
+                fileName: "[project]/app/import/page.tsx",
+                lineNumber: 92,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "mb-4",
+                children: status
+            }, void 0, false, {
+                fileName: "[project]/app/import/page.tsx",
+                lineNumber: 99,
+                columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
                 className: "w-full text-left text-sm",
@@ -131,17 +169,17 @@ function ImportPage() {
                                     children: column
                                 }, column, false, {
                                     fileName: "[project]/app/import/page.tsx",
-                                    lineNumber: 79,
+                                    lineNumber: 105,
                                     columnNumber: 15
                                 }, this))
                         }, void 0, false, {
                             fileName: "[project]/app/import/page.tsx",
-                            lineNumber: 77,
+                            lineNumber: 103,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/import/page.tsx",
-                        lineNumber: 76,
+                        lineNumber: 102,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -151,33 +189,33 @@ function ImportPage() {
                                         children: row[column]
                                     }, column, false, {
                                         fileName: "[project]/app/import/page.tsx",
-                                        lineNumber: 89,
+                                        lineNumber: 115,
                                         columnNumber: 17
                                     }, this))
                             }, i, false, {
                                 fileName: "[project]/app/import/page.tsx",
-                                lineNumber: 87,
+                                lineNumber: 113,
                                 columnNumber: 13
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/import/page.tsx",
-                        lineNumber: 85,
+                        lineNumber: 111,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/import/page.tsx",
-                lineNumber: 75,
+                lineNumber: 101,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/import/page.tsx",
-        lineNumber: 48,
+        lineNumber: 65,
         columnNumber: 5
     }, this);
 }
-_s(ImportPage, "X8EQfyDiu0TcQzzaEZkTgW+6sqY=");
+_s(ImportPage, "NRv3mUJaoHJcmA5o5SqTqMwEVC0=");
 _c = ImportPage;
 var _c;
 __turbopack_context__.k.register(_c, "ImportPage");
@@ -207,7 +245,6 @@ const TEXT_COLUMNS = [
 ];
 function validateRows(rows) {
     const errors = [];
-    const seen = new Set();
     rows.forEach((row, i)=>{
         const line = i + 2; // line 1 is the header
         const value = (key)=>(row[key] ?? "").trim();
@@ -223,9 +260,6 @@ function validateRows(rows) {
         if (!/^\d{4}$/.test(value("year"))) {
             errors.push(`Line ${line}: year must have 4 digits`);
         }
-        const key = JSON.stringify(row);
-        if (seen.has(key)) errors.push(`Line ${line}: identical to an earlier row`);
-        seen.add(key);
     });
     return errors;
 }

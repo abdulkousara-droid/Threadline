@@ -480,6 +480,10 @@
     max-width: var(--container-2xl);
   }
 
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
   .flex-col {
     flex-direction: column;
   }
@@ -584,6 +588,14 @@
 
   .file\:py-1::file-selector-button {
     padding-block: var(--spacing);
+  }
+
+  .disabled\:cursor-default:disabled {
+    cursor: default;
+  }
+
+  .disabled\:opacity-40:disabled {
+    opacity: .4;
   }
 }
 
